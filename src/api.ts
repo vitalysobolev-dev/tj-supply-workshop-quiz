@@ -1,6 +1,6 @@
 import { supabase } from './supabase'
 import type {
-  AnswerResult, Choice, GameState, LifelineConfig, LifelineKind, Leaderboard, LeaderRow, Me, Round, RoundId,
+  AnswerResult, Choice, GameState, LifelineConfig, LifelineKind, Leaderboard, LeaderRow, Me, RosterEntry, RosterList, Round, RoundId,
 } from './types'
 
 async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
@@ -10,7 +10,14 @@ async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
 }
 
 export const getMe = () => rpc<Me>('get_me')
-export const ensurePlayer = (name: string) => rpc<Me>('ensure_player', { p_name: name })
+export const listRoster = () => rpc<RosterList>('list_roster')
+export const claimPlayer = (id: number, code: string) =>
+  rpc<Me>('claim_player', { p_roster_id: id, p_code: code || null })
+export const releaseMe = () => rpc<void>('release_me')
+export const becomeAdmin = (code: string) => rpc<Me>('become_admin', { p_code: code })
+export const adminRoster = () => rpc<RosterEntry[]>('admin_roster')
+export const adminAddRoster = (names: string[]) => rpc<void>('admin_add_roster', { p_names: names })
+export const adminRelease = (id: number) => rpc<void>('admin_release', { p_roster_id: id })
 export const getState = (round: RoundId) => rpc<GameState>('get_state', { p_round: round })
 export const startAttempt = (round: RoundId) => rpc<GameState>('start_attempt', { p_round: round })
 export const beginQuestion = (round: RoundId) => rpc<GameState>('begin_question', { p_round: round })
@@ -32,8 +39,8 @@ export const adminSetRound = (
     p_seconds: patch.seconds ?? null,
   })
 export const adminResults = (round: RoundId) => rpc<LeaderRow[]>('admin_results', { p_round: round })
-export const adminReset = (email: string, round: RoundId) =>
-  rpc<void>('admin_reset_attempt', { p_email: email, p_round: round })
+export const adminReset = (rosterId: number, round: RoundId) =>
+  rpc<void>('admin_reset_attempt', { p_roster_id: rosterId, p_round: round })
 
 export async function listRounds(): Promise<Round[]> {
   const { data, error } = await supabase.from('rounds').select('*').order('id', { ascending: false })

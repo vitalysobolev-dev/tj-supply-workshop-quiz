@@ -20,9 +20,20 @@ export interface LifelineConfig {
 }
 
 export interface Me {
-  email: string
   display_name: string | null
+  roster_id: number | null
   is_admin: boolean
+}
+
+export interface RosterEntry {
+  id: number
+  name: string
+  taken: boolean
+}
+
+export interface RosterList {
+  needs_code: boolean
+  players: RosterEntry[]
 }
 
 export interface QuestionView {
@@ -69,7 +80,7 @@ export interface AnswerResult {
 export interface LeaderRow {
   rank: number
   name: string
-  email?: string
+  roster_id?: number
   score: number
   total_ms: number
   answered: number

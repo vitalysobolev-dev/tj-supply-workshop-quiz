@@ -1,11 +1,11 @@
 # TJ Supply Workshop Quiz
 
 "Who Wants to Be a Millionaire"-style quiz for ~15 people. Mobile-first web app.
-Players sign in with a `@unity3d.com` email code, play a **Warm-up** round in advance, then a **Final** round
-live in the room. The Final round decides the winner.
+Players open the link and tap their name from a roster (no email, no password), play a **Warm-up** round in
+advance, then a **Final** round live in the room. The Final round decides the winner.
 
 - Frontend: React + Vite + TypeScript
-- Backend: Supabase (Postgres + email login). All game rules run in the database
+- Backend: Supabase (Postgres + anonymous sessions). All game rules run in the database
   (`supabase/schema.sql`) so players can't see answers or tamper with scores or timers.
 
 ## Game rules (as built)
@@ -29,21 +29,29 @@ brew install node
 
 ### 2. Create the Supabase project (free)
 1. Sign up at supabase.com and create a project (any region).
-2. **SQL Editor** → paste all of `supabase/schema.sql` → Run.
-3. **SQL Editor** → paste `supabase/seed.sql` → Run. (Edit the admin email in it first if needed.)
-4. Generate the question SQL and run it too:
-   ```bash
-   python3 scripts/csv_to_sql.py
-   ```
-   Paste `supabase/questions.sql` into the SQL Editor → Run.
+2. **SQL Editor**: run these files, each pasted into a new query, in this order:
+   1. `supabase/schema.sql`
+   2. `supabase/roster_login.sql`
+   3. `supabase/seed.sql`
+   4. `supabase/roster.sql` (edit the names first: this is your player list)
+   5. `supabase/questions.sql` (generate it first: `python3 scripts/csv_to_sql.py`)
 
-### 3. Email login (important)
-- **Authentication → Email Templates → Magic Link**: make the body show the code, e.g.
-  `Your quiz code is: {{ .Token }}`. (The app asks players to type the code.)
-- Supabase's built-in email sender allows only a **few emails per hour**: not enough for 15 people.
-  Go to **Authentication → SMTP Settings** and connect a real sender (Resend free tier, or your
-  company SMTP). Do this before the workshop and test with 3 colleagues.
-- **Authentication → Providers → Email**: keep "Enable email provider" on.
+### 3. Turn on name-picker login
+- **Authentication → Sign In / Providers → Allow anonymous sign-ins**: turn **on**.
+- Set the host passcode (and optionally a join code) in the SQL Editor. Pick your own values:
+  ```sql
+  insert into public.settings (key, value) values ('admin_passcode', 'choose-a-long-secret')
+    on conflict (key) do update set value = excluded.value;
+  insert into public.settings (key, value) values ('join_code', '4271')
+    on conflict (key) do update set value = excluded.value;
+  ```
+  The **join code** is optional. If set, players must type it before picking a name, which stops people outside
+  the room from grabbing names on a public link. Show it on the projector at the start.
+- Open `#/admin` on the site and enter the host passcode to become the host.
+
+How identity works: each phone gets a hidden anonymous session; tapping a name locks that name to that phone.
+If someone picks the wrong name, or switches phones, the host clicks the name in the admin Players panel to
+release it. Without a join code, anyone with the link could claim a name, so use the join code.
 
 ### 4. Run locally
 ```bash
@@ -51,7 +59,7 @@ cp .env.example .env.local     # then fill in URL + anon key (Project Settings �
 npm install
 npm run dev
 ```
-Open the printed address. Sign in with your @unity3d.com email: you are the admin (see `seed.sql`).
+Open the printed address. Pick a name, or go to `#/admin` and enter your host passcode.
 
 ### 5. Lifeline videos
 Drop three files in `public/videos/` named `fifty-fifty.mp4`, `audience.mp4`, `friend.mp4`
@@ -74,21 +82,20 @@ training.** Quote any cell that contains a comma. Then re-run `python3 scripts/c
    `VITE_SUPABASE_ANON_KEY` (the anon key is meant to be public; the database is locked by the SQL in step 2).
 4. Push to `main` (or run the workflow from the Actions tab). The site appears at
    `https://<owner>.github.io/<repo>/`. Share that link; every later push redeploys automatically.
-5. In Supabase → **Authentication → URL Configuration** set the Site URL to that link.
 
-Note: Pages sites are public to anyone with the link on most plans, even for private repos. That's fine here:
-only `@unity3d.com` accounts can sign in and no answers are stored in the site.
+Pages sites need a public repo on free GitHub plans. Keep real Final questions out of the repo: load them into
+Supabase directly instead of committing `questions.csv`.
 
 ## Running the event
 
 | When | What |
 |---|---|
-| Days before | Warm-up is `open` by default. Send the link. Watch results in `#/admin`. |
+| Days before | Warm-up is `open` by default. Send the link and the join code. Watch results in `#/admin`. |
 | Before the training | Admin → Warm-up → **Close**. Final stays **Locked**. |
 | After the training, everyone in the room | Optional: untick "Show leaderboard to players" for suspense. Admin → Final → **Open**. Put `#/board/final` on the projector. Everyone taps Play. |
 | When all are finished | Admin → Final → **Close**. Re-tick the leaderboard. The projector shows the 🏆 winner. |
 
-Admin page: `#/admin` (only emails in the `admins` table). Projector: `#/board/final`.
+Host page: `#/admin` (host passcode). Projector: `#/board/final`.
 
 ## Notes
 
