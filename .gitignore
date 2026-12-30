@@ -3,3 +3,6 @@ dist
 .env
 .env.local
 .DS_Store
+
+# real roster names (public repo)
+supabase/*.local.sql

@@ -123,7 +123,7 @@ function RosterPanel() {
   )
 }
 
-export default function Admin() {
+export default function Admin({ onSignOut }: { onSignOut: () => void }) {
   const [rounds, setRounds] = useState<Round[]>([])
   const [error, setError] = useState<string | null>(null)
 
@@ -138,7 +138,7 @@ export default function Admin() {
 
   return (
     <div className="screen">
-      <header className="topbar"><a className="brand" href="#/">← TJ Supply Workshop</a><span className="who">Admin</span></header>
+      <header className="topbar"><a className="brand" href="#/">← TJ Supply Workshop</a><span className="who">Host <button className="link" onClick={onSignOut}> · Sign out</button></span></header>
       <main className="pad">
         <h1>Host controls</h1>
         {error && <p className="error">{error}</p>}

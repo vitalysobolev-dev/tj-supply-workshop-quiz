@@ -66,7 +66,7 @@ export default function App() {
     if (session) void loadMe()
   }, [session, loadMe])
 
-  async function notMe() {
+  async function signOut() {
     try { await releaseMe() } catch (e) { window.alert((e as Error).message); return }
     await supabase.auth.signOut()
     const { data } = await supabase.auth.signInAnonymously()
@@ -95,7 +95,7 @@ export default function App() {
 
   // projector and host pages don't need a player name
   if (page === 'board' && isRound(arg)) return <Board round={arg} />
-  if (page === 'admin') return me.is_admin ? <Admin /> : <AdminLogin onDone={setMe} />
+  if (page === 'admin') return me.is_admin ? <Admin onSignOut={signOut} /> : <AdminLogin onDone={setMe} />
 
   if (!me.display_name) return <Pick onClaimed={setMe} />
 
@@ -106,7 +106,7 @@ export default function App() {
         <span className="who">
           {me.display_name}
           {me.is_admin && <a className="link" href="#/admin"> · Host</a>}
-          <button className="link" onClick={notMe}> · Not me?</button>
+          <button className="link" onClick={signOut}> · Sign out</button>
         </span>
       </header>
       {page === 'play' && isRound(arg) ? <Game round={arg} /> : <Home />}

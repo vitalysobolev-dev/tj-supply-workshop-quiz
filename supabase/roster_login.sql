@@ -95,7 +95,7 @@ language plpgsql security definer set search_path = public as $$
 declare uid uuid := public._require_user();
 begin
   if exists (select 1 from public.attempts where user_id = uid) then
-    raise exception 'You have already played, so only the host can release this name';
+    raise exception 'You have already played, so ask the host to release your name before you sign out';
   end if;
   update public.roster set claimed_by = null where claimed_by = uid;
   delete from public.players where user_id = uid;
