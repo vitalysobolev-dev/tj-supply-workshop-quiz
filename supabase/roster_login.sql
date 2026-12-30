@@ -143,6 +143,17 @@ begin
   update public.roster set claimed_by = null where id = p_roster_id;
 end $$;
 
+-- Admin: remove a player from the roster entirely (also deletes their scores in every round).
+create or replace function public.admin_remove_roster(p_roster_id bigint) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public._require_user();
+  if not public._is_admin() then raise exception 'Admins only'; end if;
+  delete from public.attempts where user_id in (select user_id from public.players where roster_id = p_roster_id);
+  delete from public.players where roster_id = p_roster_id;
+  delete from public.roster where id = p_roster_id;
+end $$;
+
 -- results / reset now keyed by roster id instead of email
 drop function if exists public.admin_results(text);
 create or replace function public.admin_results(p_round text) returns jsonb
@@ -181,5 +192,6 @@ grant execute on function
   public.begin_question(text), public.submit_answer(text, text), public.use_lifeline(text, text),
   public.get_leaderboard(text), public.admin_set_round(text, text, boolean, boolean, int),
   public.admin_results(text), public.admin_reset_attempt(bigint, text),
-  public.admin_roster(), public.admin_add_roster(text[]), public.admin_release(bigint)
+  public.admin_roster(), public.admin_add_roster(text[]), public.admin_release(bigint),
+  public.admin_remove_roster(bigint)
 to authenticated;

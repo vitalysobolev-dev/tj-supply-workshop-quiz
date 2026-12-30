@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { adminAddRoster, adminRelease, adminReset, adminResults, adminRoster, adminSetRound, listRounds } from '../api'
+import { adminAddRoster, adminRelease, adminRemove, adminReset, adminResults, adminRoster, adminSetRound, listRounds } from '../api'
 import type { LeaderRow, RosterEntry, Round, RoundId } from '../types'
 import { fmtTime } from './Leaderboard'
 
@@ -103,22 +103,34 @@ function RosterPanel() {
     try { await adminRelease(p.id); await load() } catch (e) { setError((e as Error).message) }
   }
 
+  async function remove(p: RosterEntry) {
+    if (!window.confirm(`Remove ${p.name} from the player list? Their scores in all rounds are deleted. This can't be undone.`)) return
+    try { await adminRemove(p.id); await load() } catch (e) { setError((e as Error).message) }
+  }
+
   return (
     <section className="card">
       <h2>Players ({list.filter((p) => p.taken).length}/{list.length} joined)</h2>
-      <div className="names">
-        {list.map((p) => (
-          <button key={p.id} className={`btn ${p.taken ? 'primary' : ''}`} onClick={() => p.taken && release(p)}
-            title={p.taken ? 'Joined: click to release this name' : 'Not joined yet'}>
-            {p.name}{p.taken ? ' ✓' : ''}
-          </button>
-        ))}
-      </div>
+      <table className="lb">
+        <tbody>
+          {list.map((p) => (
+            <tr key={p.id}>
+              <td>{p.name}</td>
+              <td>{p.taken ? '✓ joined' : <span className="muted">not joined</span>}</td>
+              <td>
+                {p.taken && <button className="link" onClick={() => release(p)}>release</button>}
+                {' '}
+                <button className="link danger" onClick={() => remove(p)}>remove</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
       <label>Add players (one per line or comma separated)</label>
       <textarea value={text} onChange={(e) => setText(e.target.value)} rows={3} />
       <button className="btn" onClick={add} disabled={!text.trim()}>Add</button>
       {error && <p className="error">{error}</p>}
-      <p className="muted small">A joined name (✓) is locked to one phone. If someone picked the wrong name, or lost their phone, click it to release.</p>
+      <p className="muted small">A joined name is locked to one phone. If someone picked the wrong name or lost their phone, click release. Remove deletes the name and their scores.</p>
     </section>
   )
 }
