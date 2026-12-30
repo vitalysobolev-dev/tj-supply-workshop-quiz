@@ -13,7 +13,7 @@ export const getMe = () => rpc<Me>('get_me')
 export const listRoster = () => rpc<RosterList>('list_roster')
 export const claimPlayer = (id: number, code: string) =>
   rpc<Me>('claim_player', { p_roster_id: id, p_code: code || null })
-export const releaseMe = () => rpc<void>('release_me')
+export const releaseMe = () => rpc<boolean>('release_me')
 export const becomeAdmin = (code: string) => rpc<Me>('become_admin', { p_code: code })
 export const adminRoster = () => rpc<RosterEntry[]>('admin_roster')
 export const adminAddRoster = (names: string[]) => rpc<void>('admin_add_roster', { p_names: names })

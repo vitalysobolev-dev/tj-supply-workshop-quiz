@@ -32,9 +32,10 @@ brew install node
 2. **SQL Editor**: run these files, each pasted into a new query, in this order:
    1. `supabase/schema.sql`
    2. `supabase/roster_login.sql`
-   3. `supabase/seed.sql`
-   4. `supabase/roster.sql` (edit the names first: this is your player list)
-   5. `supabase/questions.sql` (generate it first: `python3 scripts/csv_to_sql.py`)
+   3. `supabase/sign_out_anytime.sql`
+   4. `supabase/seed.sql`
+   5. `supabase/roster.sql` (edit the names first: this is your player list)
+   6. `supabase/questions.sql` (generate it first: `python3 scripts/csv_to_sql.py`)
 
 ### 3. Turn on name-picker login
 - **Authentication → Sign In / Providers → Allow anonymous sign-ins**: turn **on**.
@@ -51,7 +52,8 @@ brew install node
 
 How identity works: each phone gets a hidden anonymous session; tapping a name locks that name to that phone.
 If someone picks the wrong name, or switches phones, the host clicks the name in the admin Players panel to
-release it. Without a join code, anyone with the link could claim a name, so use the join code.
+release it. Signing out after playing keeps the name locked until the host releases it; picking it
+again then resumes the same score. Without a join code, anyone with the link could claim a name, so use the join code.
 
 ### 4. Run locally
 ```bash

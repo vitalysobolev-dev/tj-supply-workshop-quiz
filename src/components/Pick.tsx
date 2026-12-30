@@ -59,6 +59,7 @@ export default function Pick({ onClaimed }: { onClaimed: (m: Me) => void }) {
         </div>
 
         {error && <p className="error">{error}</p>}
+        <p className="muted tiny">Your name is greyed out? Someone is signed in as it. Ask the host to release it.</p>
         <p className="tiny"><a className="link" href="#/admin">Host login</a></p>
       </div>
     </div>

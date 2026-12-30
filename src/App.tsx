@@ -67,11 +67,16 @@ export default function App() {
   }, [session, loadMe])
 
   async function signOut() {
-    try { await releaseMe() } catch (e) { window.alert((e as Error).message); return }
+    let freed = true
+    try { freed = await releaseMe() } catch (e) { window.alert((e as Error).message); return }
     await supabase.auth.signOut()
     const { data } = await supabase.auth.signInAnonymously()
     setMe(null)
     setSession(data.session)
+    window.location.hash = '#/'
+    if (!freed) {
+      window.alert('Signed out. Your name stays locked to your score. To sign back in, ask the host to release your name.')
+    }
   }
 
   if (!configured) {
